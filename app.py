@@ -10,8 +10,9 @@ def home():
     selected_movie = ""
 
     if request.method == "POST":
-        selected_movie = request.form["movie"]
-        recommendations = recommend(selected_movie)
+        selected_movie = request.form.get("movie", "")
+        if selected_movie:
+            recommendations = recommend(selected_movie)
 
     movies = get_movie_titles()
 
@@ -24,5 +25,4 @@ def home():
 
 
 if __name__ == "__main__":
-    if __name__ == "__main__":
-        app.run()
+    app.run(debug=True)

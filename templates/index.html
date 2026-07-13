@@ -1,56 +1,120 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Movie Recommendation System</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineMatch | AI-Powered Movie Recommendation System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+    <!-- Background Decorative Gradients -->
+    <div class="bg-gradient-glow top-left"></div>
+    <div class="bg-gradient-glow bottom-right"></div>
 
-<div class="container">
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-clapperboard logo-icon"></i>
+                <span class="logo-text">Cine<span class="gradient-text">Match</span></span>
+            </div>
+            <p class="subtitle">Discover your next favorite movie using Content-Based Cosine Similarity</p>
+        </header>
 
-<h1>🎬 Movie Recommendation System</h1>
+        <!-- Main Card -->
+        <main class="main-card">
+            <h2 class="section-title">What are you in the mood for?</h2>
+            <p class="section-desc">Select or type a movie from the database below to get 5 highly relevant recommendations.</p>
 
-<form method="POST">
+            <form method="POST" class="recommendation-form">
+                <div class="input-group">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input 
+                        type="text" 
+                        id="movie-input" 
+                        name="movie" 
+                        list="movies-list" 
+                        placeholder="Type to search e.g. Toy Story, Inception..." 
+                        value="{{ selected_movie }}"
+                        required
+                        autocomplete="off"
+                    >
+                    <datalist id="movies-list">
+                        {% for movie in movies %}
+                        <option value="{{ movie }}"></option>
+                        {% endfor %}
+                    </datalist>
+                </div>
+                
+                <button type="submit" class="btn-primary">
+                    <span>Generate Recommendations</span>
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </button>
+            </form>
 
-<select name="movie">
+            {% if selected_movie %}
+            <div class="active-selection">
+                <span class="label">Selected Movie:</span>
+                <span class="movie-name-badge">{{ selected_movie }}</span>
+            </div>
+            {% endif %}
+        </main>
 
-{% for movie in movies %}
+        <!-- Recommendations Grid -->
+        {% if recommendations %}
+        <section class="recommendations-section">
+            <h2 class="results-title">
+                <i class="fa-solid fa-sparkles gradient-icon"></i>
+                Recommended for You
+            </h2>
+            
+            <div class="cards-grid">
+                {% for movie in recommendations %}
+                <div class="movie-card" style="animation-delay: {{ loop.index0 * 100 }}ms">
+                    <div class="card-glow"></div>
+                    <div class="card-content">
+                        <div class="card-header">
+                            <span class="card-index">0{{ loop.index }}</span>
+                            {% if movie.year %}
+                            <span class="movie-year">{{ movie.year }}</span>
+                            {% endif %}
+                        </div>
+                        <h3 class="movie-title">{{ movie.title }}</h3>
+                        <div class="genre-tags">
+                            {% for genre in movie.genres %}
+                            <span class="genre-tag {{ genre.lower() }}">{{ genre }}</span>
+                            {% endfor %}
+                        </div>
+                        <div class="card-footer">
+                            <a href="https://www.google.com/search?q={{ movie.full_title | urlencode }}+movie" target="_blank" class="card-action-link">
+                                More Info <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
 
-<option value="{{ movie }}"
-{% if movie == selected_movie %}
-selected
-{% endif %}
->
-{{ movie }}
-</option>
-
-{% endfor %}
-
-</select>
-
-<br><br>
-
-<button type="submit">Recommend</button>
-
-</form>
-
-{% if recommendations %}
-
-<h2>Recommended Movies</h2>
-
-<ul>
-
-{% for movie in recommendations %}
-
-<li>{{ movie }}</li>
-
-{% endfor %}
-
-</ul>
-
-{% endif %}
-
-</div>
-
+        <!-- Footer -->
+        <footer>
+            <p class="copyright">
+                Made with <i class="fa-solid fa-heart heart-icon"></i> by 
+                <a href="https://github.com/Harsh0904k" target="_blank" class="developer-link">Harsh Kumar</a>
+            </p>
+            <div class="footer-links">
+                <a href="https://github.com/Harsh0904k/Movie-Recommendation-System" target="_blank" class="github-badge">
+                    <i class="fa-brands fa-github"></i> GitHub Repo
+                </a>
+            </div>
+        </footer>
+    </div>
 </body>
 </html>
